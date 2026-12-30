@@ -1,0 +1,1859 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prisha's Pixel Portfolio</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080810;
+    overflow: hidden;
+}
+
+main {
+    position: relative;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background-color: #080810;
+    background-image:
+        radial-gradient(1.5px 1.5px at 3% 18%, rgba(235,226,255,.78) 98%, transparent),
+        radial-gradient(1px 1px at 7% 72%, rgba(245,220,177,.72) 98%, transparent),
+        radial-gradient(2px 2px at 12% 39%, rgba(198,190,235,.65) 98%, transparent),
+        radial-gradient(1px 1px at 17% 86%, rgba(235,226,255,.65) 98%, transparent),
+        radial-gradient(1.5px 1.5px at 22% 12%, rgba(245,220,177,.65) 98%, transparent),
+        radial-gradient(1px 1px at 27% 63%, rgba(235,226,255,.65) 98%, transparent),
+        radial-gradient(2px 2px at 32% 28%, rgba(198,190,235,.6) 98%, transparent),
+        radial-gradient(1px 1px at 37% 91%, rgba(245,220,177,.6) 98%, transparent),
+        radial-gradient(1.5px 1.5px at 42% 8%, rgba(235,226,255,.7) 98%, transparent),
+        radial-gradient(1px 1px at 47% 76%, rgba(198,190,235,.65) 98%, transparent),
+        radial-gradient(2px 2px at 52% 42%, rgba(235,226,255,.6) 98%, transparent),
+        radial-gradient(1px 1px at 57% 15%, rgba(245,220,177,.6) 98%, transparent),
+        radial-gradient(1px 1px at 62% 88%, rgba(235,226,255,.7) 98%, transparent),
+        radial-gradient(1.5px 1.5px at 67% 31%, rgba(198,190,235,.7) 98%, transparent),
+        radial-gradient(1px 1px at 72% 67%, rgba(245,220,177,.65) 98%, transparent),
+        radial-gradient(2px 2px at 77% 22%, rgba(235,226,255,.65) 98%, transparent),
+        radial-gradient(1px 1px at 82% 81%, rgba(198,190,235,.7) 98%, transparent),
+        radial-gradient(1.5px 1.5px at 87% 48%, rgba(245,220,177,.65) 98%, transparent),
+        radial-gradient(1px 1px at 92% 9%, rgba(235,226,255,.7) 98%, transparent),
+        radial-gradient(2px 2px at 97% 73%, rgba(198,190,235,.65) 98%, transparent),
+        radial-gradient(ellipse at 18% 45%, rgba(68,57,91,.18), transparent 40%),
+        radial-gradient(ellipse at 82% 65%, rgba(52,62,91,.17), transparent 44%),
+        linear-gradient(180deg, #090911 0%, #10101b 55%, #080810 100%);
+}
+
+main::before {
+    content: "";
+    position: absolute;
+    inset: -18%;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse at 18% 48%, rgba(115,100,145,.13), transparent 34%),
+        radial-gradient(ellipse at 78% 62%, rgba(91,106,143,.12), transparent 38%),
+        radial-gradient(ellipse at 48% 100%, rgba(139,112,151,.09), transparent 42%);
+    filter: blur(28px);
+    animation: mistDrift 24s ease-in-out infinite alternate;
+}
+
+@keyframes mistDrift {
+    from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+    to   { transform: translate3d(1.5%, 1%, 0) scale(1.06); }
+}
+
+canvas#game {
+    position: relative;
+    z-index: 1;
+    width: min(100vw, 177.78vh);
+    max-height: 100vh;
+    height: auto;
+    image-rendering: pixelated;
+    transform-origin: 50% 50%;
+    will-change: transform, filter;
+}
+
+#warp {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+<!-- PART 2: THE BEDROOM (shown after the door) -->
+<template id="bedroom">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prisha's Lofi Bedroom</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{display:grid;place-items:center;background:#17121d}
+#stage{width:min(100vw,177.78vh);aspect-ratio:16/9}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="room" width="960" height="540"></canvas></div>
+
+<script>
+const c=document.getElementById("room");
+const g=c.getContext("2d",{willReadFrequently:true});
+// Low resolution gives real chunky pixels
+c.width=480;
+c.height=270;
+g.scale(.5,.5);
+g.imageSmoothingEnabled=false;
+
+const R=(x,y,w,h,col)=>{
+  g.fillStyle=col;
+  g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+};
+const O=(x,y,w,h,col,l=3)=>{
+  g.strokeStyle=col;g.lineWidth=l;g.strokeRect(x,y,w,h);
+};
+const L=(x,y,a,b,col,w=2)=>{
+  g.strokeStyle=col;g.lineWidth=w;
+  g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke();
+};
+const S=(x,y,n,col)=>{
+  R(x-n/2,y-n/2,n,n,col);
+  R(x-1,y-n*1.5,2,n*3,col);
+  R(x-n*1.5,y-1,n*3,2,col);
+};
+const glow=(x,y,r,col,a)=>{
+  const q=g.createRadialGradient(x,y,1,x,y,r);
+  q.addColorStop(0,`rgba(${col},${a})`);
+  q.addColorStop(1,`rgba(${col},0)`);
+  g.fillStyle=q;
+  g.fillRect(x-r,y-r,r*2,r*2);
+};
+
+// ROOM
+function room(){
+  R(0,0,960,540,"#17121d");
+  R(38,24,884,355,"#b9a3c5");
+  R(38,24,884,12,"#806b88");
+  R(38,24,10,355,"#75617e");
+  R(912,24,10,355,"#75617e");
+
+  for(let y=48;y<365;y+=25){
+    for(let x=62;x<905;x+=31){
+      R(x,y,2,2,"#a68eaf");
+      if((x+y)%4===0)R(x+9,y+10,2,2,"#d1bed4");
+    }
+  }
+
+  R(38,368,884,9,"#634655");
+  R(38,368,884,3,"#e1b18b");
+  R(38,377,884,163,"#986747");
+
+  for(let y=397;y<540;y+=29){
+    R(38,y,884,2,"#654333");
+    let offset=(Math.floor(y/29)%2)*83;
+    for(let x=50+offset;x<930;x+=176)R(x,y,2,29,"#704a39");
+    for(let i=0;i<7;i++){
+      let x=75+((i*139+Math.floor(y*1.7))%820);
+      R(x,y+8,15+(i%3)*7,1,"#b27e5b");
+    }
+  }
+}
+
+// WALL ART
+function picture(x,y,w,h,type){
+  R(x+4,y+5,w,h,"#59445a");
+  R(x,y,w,h,"#493747");
+  R(x+6,y+6,w-12,h-12,"#ead0a6");
+  R(x+11,y+11,w-22,h-22,type?"#c6a4c2":"#e8bf88");
+
+  if(!type){
+    R(x+25,y+25,10,17,"#fff0ce");
+    R(x+28,y+18,5,8,"#fff0ce");
+    R(x+57,y+25,10,17,"#fff0ce");
+    R(x+60,y+18,5,8,"#fff0ce");
+    R(x+20,y+46,w-40,4,"#a6785d");
+  }else{
+    R(x+21,y+22,14,14,"#705b7e");
+    R(x+44,y+19,20,19,"#f6e5c8");
+    R(x+20,y+47,w-40,4,"#8c6a83");
+  }
+}
+function wallArt(){
+  picture(82,76,100,80,0);
+  picture(201,88,91,72,1);
+  R(80,177,52,44,"#4b3849");
+  R(86,183,40,32,"#efd7ae");
+  R(92,190,28,3,"#bd7880");
+  R(92,199,23,3,"#bd7880");
+  R(92,208,29,3,"#bd7880");
+}
+
+// WINDOW AND MOVING STARS
+const stars=Array.from({length:65},()=>({
+  x:414+Math.random()*228,
+  y:129+Math.random()*62,
+  speed:.005+Math.random()*.015,
+  phase:Math.random()*6.28,
+  size:Math.random()>.8?3:2
+}));
+function disc2(x,y,r){
+  g.fillStyle="#0f1a22";
+  g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+}
+let meteor=null,nextMeteor=4500;
+
+function windowScene(t){
+  const x=414,y=126,w=228,h=126;
+  R(x-8,y-8,w+16,h+18,"#5d4653");
+  R(x-3,y-3,w+6,h+8,"#e7c9a4");
+  R(x,y,w,h,"#15233d");
+
+  const sky=g.createLinearGradient(0,y,0,y+h);
+  sky.addColorStop(0,"#111c3b");
+  sky.addColorStop(1,"#263752");
+  g.fillStyle=sky;
+  g.fillRect(x,y,w,h);
+
+  g.save();
+  g.beginPath();
+  g.rect(x,y,w,h);
+  g.clip();
+
+  // Deep blue fading to a warm horizon
+  const dusk=g.createLinearGradient(0,y,0,y+h);
+  dusk.addColorStop(0,"#0b1230");
+  dusk.addColorStop(.55,"#25376a");
+  dusk.addColorStop(.85,"#6a5c8c");
+  dusk.addColorStop(1,"#c08a82");
+  g.fillStyle=dusk;
+  g.fillRect(x,y,w,h);
+
+  // Full moon with halo and craters
+  glow(590,158,44,"220,230,255",.45);
+  const disc=(cx,cy,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();};
+  disc(590,158,13,"#eef0e4");
+  disc(586,154,3,"#cfd3cc");
+  disc(595,162,4,"#cfd3cc");
+  disc(593,151,2,"#d9ddd4");
+
+  stars.forEach(s=>{
+    s.x-=s.speed;
+    if(s.x<x+2){
+      s.x=x+w-3;
+      s.y=y+3+Math.random()*62;
+    }
+    g.globalAlpha=.4+.6*(.5+.5*Math.sin(t*.002+s.phase));
+    R(s.x,s.y,s.size,s.size,"#f8eac6");
+  });
+  g.globalAlpha=1;
+
+  if(!meteor&&t>nextMeteor){
+    meteor={x:x+w-12,y:y+24+Math.random()*55,age:0};
+  }
+  if(meteor){
+    meteor.x-=4.2;
+    meteor.y+=1.9;
+    meteor.age++;
+    L(meteor.x+36,meteor.y-17,meteor.x,meteor.y,"#fff0c2",2);
+    S(meteor.x,meteor.y,4,"#fff5d6");
+    if(meteor.age>34){
+      meteor=null;
+      nextMeteor=t+5000+Math.random()*6500;
+    }
+  }
+  // Drifting clouds
+  g.globalAlpha=.35;
+  for(const [sx,cy,cw] of [[0,152,70],[120,178,90],[210,142,50]]){
+    const cx=x-cw+((sx+t*.004)%(w+cw));
+    R(cx,cy,cw,7,"#8b93bd");
+    R(cx+cw*.2,cy-5,cw*.5,5,"#8b93bd");
+    R(cx+cw*.1,cy+7,cw*.7,4,"#6d739f");
+  }
+  g.globalAlpha=1;
+
+  // Distant mountains
+  g.fillStyle="#3a3d66";
+  g.beginPath();
+  g.moveTo(x,y+h);
+  [[0,92],[35,70],[70,90],[118,62],[160,88],[195,72],[228,86]].forEach(p=>g.lineTo(x+p[0],y+p[1]));
+  g.lineTo(x+w,y+h);
+  g.fill();
+
+  // City buildings with lit windows
+  for(let i=0;i<15;i++){
+    const bx=x+i*16,bh=18+(i*29%27),top=y+h-bh;
+    R(bx,top,14,bh,i%2?"#161d36":"#1f2844");
+    for(let wy=top+4;wy<y+h-8;wy+=7){
+      for(let wx=bx+2;wx<bx+12;wx+=5){
+        if((wx*7+wy*3)%5<2)R(wx,wy,3,3,"#f3d48a");
+      }
+    }
+  }
+
+  // Trees in front
+  for(let i=0;i<20;i++){
+    const tx=x+i*12,r=6+(i*7%6);
+    disc2(tx,y+h-2,r);
+  }
+  g.restore();
+
+  R(525,y,5,h,"#d8b994");
+  R(x,y+62,w,4,"#d8b994");
+  R(x-8,y-8,w+16,5,"#f1d5ae");
+  R(x-8,y+h+5,w+16,8,"#96664e");
+  R(x-8,y+h+5,w+16,3,"#e8b78c");
+
+  R(x-16,y-5,14,h+10,"#e8ddce");
+  R(x-13,y-5,4,h+10,"#fff0dc");
+  R(x+w+2,y-5,14,h+10,"#e8ddce");
+  R(x+w+7,y-5,4,h+10,"#fff0dc");
+
+  for(let yy=y+5;yy<y+h;yy+=18){
+    R(x-8,yy,3,9,"#c6b4bc");
+    R(x+w+8,yy,3,9,"#c6b4bc");
+  }
+  R(x-18,y-10,w+36,5,"#624b58");
+}
+
+// FAMILY PHOTO
+function familyPhoto(){
+  R(276,289,42,37,"#59404a");
+  R(279,292,36,31,"#d7b48a");
+  R(282,295,30,25,"#8294a0");
+  R(284,297,26,21,"#b5b8a8");
+
+  R(285,301,6,6,"#e7b995");
+  R(284,299,8,4,"#49302e");
+  R(284,307,8,8,"#b36e70");
+
+  R(295,298,7,7,"#e9bd98");
+  R(294,296,9,4,"#49302e");
+  R(294,305,9,10,"#647e9a");
+
+  R(307,301,6,6,"#dba985");
+  R(306,299,8,4,"#49302e");
+  R(306,307,8,8,"#b9a16d");
+
+  R(291,326,12,3,"#815642");
+}
+
+// BOOK STACK
+function books(){
+  R(326,318,30,7,"#72506c");
+  R(326,318,30,2,"#c18c9a");
+  R(330,321,22,2,"#ead3b5");
+  R(326,325,30,2,"#533d55");
+
+  R(329,309,27,8,"#597d83");
+  R(329,309,27,2,"#9dbab0");
+  R(333,312,19,2,"#ead7b5");
+
+  R(324,300,29,7,"#b27b68");
+  R(324,300,29,2,"#e0b18c");
+  R(328,303,21,2,"#f1dec1");
+}
+
+// RIGHT DESK LAMP
+function rightLamp(t){
+  const pulse=.13+.035*Math.sin(t*.0025);
+  glow(374,295,52,"255,215,151",pulse);
+
+  R(364,322,22,4,"#a97958");
+  R(367,319,16,3,"#d5aa7b");
+  R(373,302,4,18,"#a87859");
+
+  R(363,290,24,13,"#e8c68c");
+  R(366,286,18,5,"#f4dca7");
+  R(368,290,14,3,"#fff0ca");
+
+  R(365,293,3,7,"#f8dfad");
+  R(383,293,2,7,"#c89b6d");
+}
+
+// DESK COMPARTMENTS
+function deskStorage(){
+  // Left side: three drawers
+  box(82,354,88,96,"#80513e");
+  for(let i=0;i<3;i++){
+    const y=359+i*30;
+    R(88,y,76,26,"#a87351");
+    R(88,y,76,3,"#c58f65");
+    R(116,y+11,20,5,"#e7c181");
+  }
+
+  // Right side: two open cubbies and a drawer
+  box(264,354,112,96,"#80513e");
+  R(270,359,48,42,"#4b3035");
+  R(324,359,46,42,"#4b3035");
+  // Books in the first cubby
+  R(274,371,8,30,"#b8646a");
+  R(284,366,9,35,"#5f8a86");
+  R(295,374,7,27,"#d9a75c");
+  R(304,369,9,32,"#7d6298");
+  // Storage basket in the second
+  R(329,377,36,24,"#d7b48a");
+  R(329,377,36,5,"#efd7ae");
+  R(341,386,12,4,"#80543b");
+  // Wide bottom drawer
+  R(270,407,100,38,"#a87351");
+  R(270,407,100,3,"#c58f65");
+  R(308,423,24,5,"#e7c181");
+}
+
+// DESK
+function desk(t){
+  R(75,342,13,111,"#684637");
+  R(374,342,13,111,"#684637");
+  R(83,343,292,31,"#80513e");
+  deskStorage();
+
+  R(68,331,322,17,"#895940");
+  R(64,325,330,10,"#c58f65");
+  R(64,325,330,3,"#f0c69b");
+
+  R(118,199,150,119,"#3c3042");
+  R(125,206,136,105,"#59475a");
+  R(131,212,124,93,"#172d41");
+  R(136,217,114,81,"#244052");
+
+  R(143,225,100,9,"#a4c8a9");
+  R(146,227,5,4,"#f1d6a3");
+  R(155,227,5,4,"#d58c9d");
+  R(164,227,5,4,"#8faec5");
+  R(143,241,100,3,"#eadbbd");
+  R(143,250,62,3,"#8eb8bb");
+  R(143,259,89,3,"#c38aab");
+  R(143,268,75,3,"#8eb8bb");
+  R(143,277,94,3,"#d7b986");
+  R(143,286,53,3,"#8eb8bb");
+
+  R(181,318,29,10,"#584457");
+  R(168,326,55,5,"#584457");
+
+  // Keyboard
+  R(143,336,111,14,"#332b3b");
+  R(146,337,105,10,"#514356");
+  R(149,338,99,2,"#9b8aa2");
+  for(let i=0;i<14;i++){
+    R(150+i*7,341,5,3,"#d9c8d4");
+    R(150+i*7,345,5,2,"#88798f");
+  }
+  R(146,348,105,2,"#302938");
+
+  R(260,337,13,13,"#514356");
+  R(264,339,5,8,"#b8a8bc");
+  R(266,339,1,4,"#66576f");
+
+  // Left lamp
+  R(78,280,25,7,"#e8c68c");
+  R(88,252,6,28,"#a87859");
+  R(72,240,38,15,"#f0d49c");
+  R(79,234,25,8,"#fff0c8");
+  glow(91,257,60,"255,216,157",.14);
+
+  // Plant
+  R(88,299,26,28,"#a66d53");
+  R(93,293,16,7,"#709b69");
+  R(83,280,14,18,"#7eae76");
+  R(103,272,14,24,"#79a66e");
+  R(94,268,10,17,"#a7c47e");
+  R(84,286,9,9,"#9bbb7b");
+  R(105,284,9,10,"#6d9869");
+
+  familyPhoto();
+  books();
+  rightLamp(t);
+}
+
+// CABINET WITH CERTIFICATES
+function certificate(x,y){
+  R(x,y,46,50,"#d9a75c");
+  R(x+4,y+4,38,42,"#fff0ce");
+  R(x+10,y+9,26,4,"#7d6298");
+  R(x+9,y+18,28,2,"#88798f");
+  R(x+12,y+23,22,2,"#88798f");
+  // Seal with ribbon
+  R(x+27,y+30,10,10,"#b8646a");
+  R(x+29,y+40,3,6,"#b8646a");
+  R(x+34,y+40,3,6,"#b8646a");
+}
+function trophyCabinet(){
+  box(431,347,164,103,"#80513e");
+
+  // Top compartment: three certificates
+  R(436,352,154,56,"#4b3035");
+  certificate(440,355);
+  certificate(490,355);
+  certificate(540,355);
+
+  // Bottom: two drawers
+  for(const x of [436,516]){
+    R(x,414,74,32,"#a87351");
+    R(x,414,74,3,"#c58f65");
+    R(x+25,428,24,5,"#e7c181");
+  }
+}
+
+// TROPHY TABLE
+function trophyTable(){
+  trophyCabinet();
+
+  R(423,333,180,14,"#c18a60");
+  R(423,333,180,3,"#efc69b");
+
+  R(448,293,39,30,"#c28b3e");
+  R(453,287,29,8,"#f3d991");
+  R(454,299,26,18,"#e5b653");
+  R(444,299,7,18,"#d8a34b");
+  R(484,299,7,18,"#d8a34b");
+  R(457,319,22,8,"#b47a38");
+  R(448,326,39,7,"#e7ba5d");
+  R(460,300,4,18,"#fff0bd");
+
+  R(518,281,43,42,"#c48b3b");
+  R(525,274,29,9,"#f5dc98");
+  R(527,287,25,29,"#e5b755");
+  R(514,289,8,19,"#d7a44a");
+  R(557,289,8,19,"#d7a44a");
+  R(529,318,23,8,"#b47a39");
+  R(518,326,43,7,"#e8bb60");
+  R(535,289,4,24,"#fff0bd");
+}
+
+// WARDROBE
+function wardrobe(){
+  R(690,444,197,8,"#4b3538");
+  R(684,111,211,12,"#946346");
+  R(676,105,227,9,"#d2a078");
+  R(676,105,227,3,"#f0c69b");
+
+  R(687,119,204,318,"#80523f");
+  R(694,126,190,304,"#b17b59");
+
+  R(701,137,88,282,"#c49570");
+  O(701,137,88,282,"#946347",3);
+  R(709,147,72,261,"#cda27e");
+  O(709,147,72,261,"#dfb48e",2);
+  R(716,155,58,245,"#c69a76");
+
+  R(793,137,88,282,"#c0916c");
+  O(793,137,88,282,"#946347",3);
+  R(801,147,72,261,"#cba07a");
+  O(801,147,72,261,"#dfb48e",2);
+  R(808,155,58,245,"#c39773");
+
+  R(788,128,6,302,"#694536");
+  R(780,260,8,31,"#80543b");
+  R(782,263,4,25,"#f0d48d");
+  R(795,260,8,31,"#80543b");
+  R(797,263,4,25,"#f0d48d");
+
+  R(689,418,199,13,"#80513d");
+  R(694,418,190,3,"#d6a47d");
+}
+
+// #1 CLOSET: outfit picker and about me
+// EDIT YOUR DETAILS HERE
+const ABOUT=[
+  "Hi, I’m Prisha! I’m a junior at the University at Buffalo, studying Computer Science and Management.",
+  "Recently, I’ve been exploring AI-assisted development, experimenting with new tools, and building projects from ideas I’ve had along the way. I’m especially interested in Product Management and Project Management, and I’ve taken part in several different roles that have helped me develop and strengthen these skills!",
+  "When I’m not busy with classes or projects, you’ll probably find me playing badminton, listening to music, or spending time with friends. I love trying new things and getting creative.",
+  "I hope you enjoy exploring my portfolio! Everything is clickable, so feel free to explore and find the sections you’re most interested in!"
+];
+const TOPS=[["zip","Maroon zip-up"],["halter","Halter top"],["offwhite","Off-shoulder"]];
+const BOTTOMS=[["denim","Denim skirt"],["pleats","Pleated skirt"],["sweats","Wide sweats"],["shorts","Black shorts"]];
+let top_=0,bot=0,cupHover=false;
+
+const panel=document.createElement("div");
+panel.style.cssText="position:fixed;inset:0;display:none;place-items:center;background:rgba(12,8,20,.82);z-index:5;font:15px monospace;color:#2b2030";
+const btn="font:inherit;padding:8px 14px;border:3px solid #2b2030;background:#e7c9a4;color:#2b2030;cursor:pointer";
+const rack=(kind,list)=>list.map(([id,name],i)=>`<button class="item ${kind}" data-${kind}="${i}" title="${name}" aria-label="${name}">${kind==="top"?'<svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path d="M20 7V4a3 3 0 1 0-3-3M20 7L3 15h34z" fill="none" stroke="#e7c181" stroke-width="1.5"/></svg>':""}<canvas data-art="${id}" data-kind="${kind}" width="${kind==="top"?48:40}" height="36"></canvas></button>`).join("");
+panel.innerHTML=`<style>.wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:minmax(0,1fr)}.wrap>div{overflow:auto;overflow-wrap:anywhere}
+.wrap .closet{background:repeating-linear-gradient(90deg,#4a2c2a 0 26px,#432725 26px 28px);border:8px solid #a87351;border-radius:90px 90px 10px 10px;box-shadow:inset 0 0 30px #1d0f12;padding:14px 8px}
+.mirror{display:inline-block;padding:8px;background:#d9a75c;border-radius:90px 90px 10px 10px;border:4px dotted #fff3c4;box-shadow:0 0 22px rgba(255,220,150,.55)}
+.rail{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;border-top:5px solid #d8d4d8;border-radius:3px;margin:4px 0 8px;box-shadow:0 -2px 0 #8d8a93}
+.shelf{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px;border-bottom:8px solid #c58f65;margin-bottom:12px;padding-bottom:2px;box-shadow:0 6px 8px -4px #000}
+.item{display:flex;flex-direction:column;align-items:center;background:none;border:2px solid transparent;border-radius:10px;padding:2px;cursor:pointer;transition:transform .2s}
+.item canvas{width:56px;image-rendering:pixelated;filter:drop-shadow(0 3px 2px #0009)}
+.item:hover{transform:translateY(-4px) rotate(-3deg)}
+.item[aria-pressed=true]{border-color:#f3dba2;background:#ffe9b026;box-shadow:0 0 12px #f3dba2aa}</style>
+<div role="dialog" aria-label="Closet" class="wrap" style="position:absolute;left:50%;top:50%;width:900px;height:600px;box-sizing:border-box;padding:12px;gap:12px;background:linear-gradient(135deg,#3a2740,#5a3448);border:2px solid #e7c181;border-radius:14px;box-shadow:0 0 40px rgba(231,193,129,.35)">
+<div class="closet" style="text-align:center;color:#fff0ce">
+<b style="font:italic 22px Georgia,serif;color:#f3dba2">&#10022; My closet &#10022;</b><br><div class="mirror">
+<canvas id="me" width="80" height="120" style="display:block;width:147px;height:220px;image-rendering:pixelated;background:linear-gradient(135deg,#d9ecf5 0 35%,#b9a3c5 35% 60%,#8a6f96);border-radius:80px 80px 6px 6px"></canvas></div>
+<div id="say" aria-live="polite" style="min-height:20px;color:#f3dba2">Pick a top and a bottom</div>
+<div class="rail">${rack("top",TOPS)}</div><div class="shelf">${rack("bot",BOTTOMS)}</div>
+<button data-mix style="${btn}">&#10022; Surprise me</button></div>
+<div style="background:#fff8ea;border:6px double #b8864b;border-radius:8px;padding:30px 36px;font-family:Georgia,serif;color:#3a2740">
+<h2 style="margin:0 0 6px;font-size:32px;font-style:italic;text-align:center;border-bottom:2px solid #e7c181;padding-bottom:8px">Prisha Suresh</h2>
+${ABOUT.map(t=>`<p style="margin:14px 0 0;font-size:15px;line-height:1.55;padding-left:22px;text-indent:-22px">&#10022;&nbsp; ${t}</p>`).join("")}
+<div style="text-align:center;margin-top:22px"><button data-close style="${btn}">Close</button></div></div></div>`;
+document.body.appendChild(panel);
+
+// The figure: wired headphones, phone in hand, home slippers
+function paint(m,o){
+  let on=!o.only;
+  const P=(x,y,w,h,col)=>{if(on){m.fillStyle=col;m.fillRect(x,y,w,h);}};
+  const skin="#e3b093";
+  m.clearRect(0,0,80,120);
+  P(23,10,34,40,"#3b2425");P(28,18,24,26,skin);P(28,16,24,6,"#3b2425");
+  P(33,29,4,4,"#2b2030");P(44,29,4,4,"#2b2030");P(37,38,7,2,"#a85d62");
+  P(36,44,8,5,"#c98568");
+  // bare shoulders, arms and legs go under the clothes
+  P(27,48,26,32,skin);P(19,50,7,34,skin);P(54,50,7,16,skin);
+  P(54,64,13,6,skin);P(65,58,6,8,skin);
+  P(29,80,9,28,skin);P(43,80,9,28,skin);
+
+  P(29,34,4,2,"#e58f8f");P(48,34,4,2,"#e58f8f");P(34,29,1,1,"#fff");P(45,29,1,1,"#fff");
+  P(26,13,12,2,"#6a4244");P(23,26,3,18,"#6a4244");
+  on=o.only!=="bottom";
+  if(o.top==="zip"){
+    P(23,48,34,30,"#6e2038");P(17,50,9,28,"#6e2038");P(54,50,8,16,"#6e2038");P(54,63,11,8,"#6e2038");
+    P(34,48,12,6,"#f1ece0");P(31,48,3,8,"#d8d4d8");P(46,48,3,8,"#d8d4d8");P(39,54,2,10,"#d8d4d8");
+  }else if(o.top==="halter"){
+    P(31,46,2,10,"#4a1423");P(47,46,2,10,"#4a1423");
+    P(28,55,24,23,"#4a1423");P(29,70,22,1,"#6e2038");P(29,74,22,1,"#6e2038");
+  }else{
+    P(20,55,40,25,"#f4f1ea");P(17,57,9,23,"#f4f1ea");P(54,57,9,9,"#f4f1ea");P(54,62,11,9,"#f4f1ea");
+    P(17,54,46,7,"#fffdf7");P(19,57,42,1,"#d6d1c6");
+  }
+
+  on=o.only!=="top";
+  if(o.bottom==="denim"){
+    P(26,78,28,15,"#465a70");P(26,78,28,3,"#2f3f52");P(39,81,2,12,"#8ca0b4");
+  }else if(o.bottom==="pleats"){
+    P(27,77,26,6,"#85898c");P(24,83,32,11,"#96999c");
+    for(let x=27;x<55;x+=5)P(x,83,1,11,"#63676b");
+  }else if(o.bottom==="shorts"){
+    P(26,77,28,13,"#17151a");P(39,86,2,4,skin);
+    P(26,88,13,2,"#fff");P(41,88,13,2,"#fff");P(26,81,2,7,"#fff");P(52,81,2,7,"#fff");
+  }else{
+    P(27,77,26,8,"#b9bbc0");P(23,84,16,26,"#b9bbc0");P(41,84,16,26,"#b9bbc0");
+    P(37,79,1,9,"#eee");P(42,79,1,9,"#eee");
+  }
+
+  on=!o.only;
+  P(20,107,19,8,"#e9949b");P(41,107,19,8,"#e9949b");         // slippers
+  P(63,49,10,15,"#2b2030");P(65,51,6,10,"#8fd0e0");          // phone
+  P(25,31,3,4,"#fff");P(52,31,3,4,"#fff");                    // earbuds
+  P(26,35,1,22,"#fff");P(53,35,1,22,"#fff");
+  P(27,56,13,1,"#fff");P(40,56,14,1,"#fff");P(40,56,1,10,"#fff");P(40,66,24,1,"#fff");
+}
+function fit(){
+  const k=Math.min(innerWidth/920,innerHeight/620);
+  panel.querySelector(".wrap").style.transform=`translate(-50%,-50%) scale(${k})`;
+}
+addEventListener("resize",fit);
+function drawMe(){
+  fit();
+  paint(panel.querySelector("#me").getContext("2d"),{top:TOPS[top_][0],bottom:BOTTOMS[bot][0]});
+  for(const k of panel.querySelectorAll("[data-art]")){
+    const isTop=k.dataset.kind==="top",full=document.createElement("canvas");
+    full.width=80;full.height=120;
+    paint(full.getContext("2d"),{top:k.dataset.art,bottom:k.dataset.art,only:k.dataset.kind==="top"?"top":"bottom"});
+    const m=k.getContext("2d");
+    m.clearRect(0,0,k.width,k.height);
+    if(isTop)m.drawImage(full,16,45,48,36,0,0,48,36);
+    else m.drawImage(full,20,76,40,36,0,0,40,36);
+  }
+  for(const [kind,n] of [["top",top_],["bot",bot]]){
+    panel.querySelectorAll(`[data-${kind}]`).forEach((b,i)=>{
+      b.setAttribute("aria-pressed",i===n);
+    });
+  }
+}
+// A little hop and a comment after every change
+const LINES=["Ooh, cute!","Love this one!","So comfy!","Main character energy!","Ten out of ten!"];
+let line=0;
+function react(){
+  drawMe();
+  panel.querySelector("#say").textContent=LINES[line++%LINES.length];
+  panel.querySelector("#me").animate([{transform:"translateY(0) scale(1)"},{transform:"translateY(-10px) scale(1.08)",filter:"brightness(1.4)"},{transform:"translateY(0) scale(1)"}],{duration:380,easing:"ease-out"});
+}
+const closeCloset=()=>panel.style.display="none";
+panel.addEventListener("click",e=>{
+  const el=e.target.closest("button");
+  if(e.target===panel||el?.hasAttribute("data-close"))return closeCloset();
+  if(!el)return;
+  if(el.dataset.top)top_=Number(el.dataset.top);
+  if(el.dataset.bot)bot=Number(el.dataset.bot);
+  if(el.hasAttribute("data-mix")){
+    top_=(top_+1+Math.floor(Math.random()*2))%TOPS.length;
+    bot=(bot+1+Math.floor(Math.random()*3))%BOTTOMS.length;
+  }
+  react();
+});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeCloset();});
+
+function cupboardDoors(){
+  if(cupHover)O(674,103,231,351,"#fff0bd",4);
+  if(compHover)O(116,197,154,123,"#fff0bd",4);
+  if(winHover)O(394,114,268,153,"#fff0bd",4);
+  if(trophyHover)O(420,270,186,184,"#fff0bd",4);
+}
+// Sharp text sitting on top of the canvas, centred on the cupboard
+const sign=document.createElement("div");
+sign.textContent="About me";
+sign.style.cssText="position:fixed;display:none;pointer-events:none;font-weight:600;box-shadow:0 0 0 3px #fff0ce;white-space:nowrap;font-family:'Pixelify Sans',monospace;background:#56397a;color:#fff;border:2px solid #2b1c38;padding:.2em .5em";
+// Pixel font (falls back to monospace when offline)
+const font=document.createElement("link");
+font.rel="stylesheet";
+font.href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=swap";
+document.head.appendChild(font);
+document.body.appendChild(sign);
+function placeSign(){
+  const r=c.getBoundingClientRect();
+  const show=(cupHover&&panel.style.display==="none")||(trophyHover&&honours.style.display==="none")||(compHover&&pc.style.display==="none");
+  sign.textContent=compHover?"My computer":trophyHover?"Achievements":"About me";
+  sign.style.display=show?"block":"none";
+  sign.style.fontSize=(trophyHover?Math.max(13,r.width*.013):Math.max(13,r.width*.015))+"px";
+  sign.style.left=Math.round(r.left+r.width*(compHover?193:trophyHover?513:790)/960-sign.offsetWidth/2)+"px";
+  sign.style.top=Math.round(r.top+r.height*(compHover?248:trophyHover?362:278)/540-sign.offsetHeight/2)+"px";
+}
+const inCupboard=e=>{
+  const r=c.getBoundingClientRect();
+  const x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*540/r.height;
+  return x>676&&x<903&&y>105&&y<452;
+};
+c.addEventListener("pointermove",e=>{
+  cupHover=inCupboard(e);
+  c.style.cursor=cupHover?"pointer":"default";
+});
+c.addEventListener("click",e=>{
+  if(inCupboard(e)){drawMe();panel.style.display="grid";}
+});
+
+// #4 WINDOW: a big view of the night sky
+const view=document.createElement("div");
+view.style.cssText="position:fixed;inset:0;display:none;z-index:6;background:#17121d;place-items:center;opacity:0;transition:opacity .8s";
+view.innerHTML=`<canvas width="480" height="270" style="width:min(100vw,177.78vh);aspect-ratio:16/9;image-rendering:pixelated"></canvas>
+<button style="position:absolute;top:16px;right:16px;font:15px monospace;background:#7d6298;color:#fff0ce;border:2px solid #3a2740;padding:6px 12px;cursor:pointer">Back to room</button>`;
+document.body.appendChild(view);
+const sky=view.querySelector("canvas").getContext("2d");
+const many=Array.from({length:260},(_,i)=>({x:Math.random()*480,y:Math.random()*215,p:Math.random()*6.28,s:i%23?1:2}));
+let skyOpen=false,shoot=null,nextShoot=0,winHover=false;
+
+function drawSky(t){
+  if(!skyOpen)return;
+  const P=(x,y,w,h,col)=>{sky.fillStyle=col;sky.fillRect(Math.round(x),Math.round(y),w,h);};
+  const disc=(x,y,r,col)=>{sky.fillStyle=col;sky.beginPath();sky.arc(x,y,r,0,Math.PI*2);sky.fill();};
+  const grad=sky.createLinearGradient(0,0,0,270);
+  grad.addColorStop(0,"#0b1230");grad.addColorStop(.55,"#25376a");
+  grad.addColorStop(.85,"#6a5c8c");grad.addColorStop(1,"#c08a82");
+  P(0,0,480,270,grad);
+
+  const soft=(x,y,r,rgb,a)=>{
+    const q=sky.createRadialGradient(x,y,1,x,y,r);
+    q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);
+    P(x-r,y-r,r*2,r*2,q);
+  };
+  many.forEach(a=>{
+    sky.globalAlpha=.35+.65*(.5+.5*Math.sin(t*.0018+a.p));
+    P(a.x,a.y,a.s,a.s,"#fff4d6");
+  });
+  sky.globalAlpha=1;
+
+  // Moon with a soft halo
+  const halo=sky.createRadialGradient(380,60,8,380,60,48);
+  halo.addColorStop(0,"rgba(215,225,255,.45)");halo.addColorStop(1,"rgba(215,225,255,0)");
+  P(332,12,96,96,halo);
+  disc(380,60,17,"#eef0e4");
+  disc(374,56,4,"#d3d7cd");disc(385,66,5,"#d3d7cd");disc(384,52,2,"#dde0d6");
+
+  // A shooting star every few seconds
+  if(!shoot&&t>nextShoot)shoot={x:180+Math.random()*280,y:10+Math.random()*80,age:0};
+  if(shoot){
+    shoot.x-=3;shoot.y+=1.2;shoot.age++;
+    for(let i=0;i<16;i++){
+      sky.globalAlpha=(1-i/16)*Math.min(1,(60-shoot.age)/20);
+      P(shoot.x+i*3,shoot.y-i*1.2,i?2:3,i?1:3,"#fff4d6");
+    }
+    sky.globalAlpha=1;
+    if(shoot.age>60){shoot=null;nextShoot=t+3000+Math.random()*4000;}
+  }
+
+  // Same layout as the little window in the room, scaled up
+  const kx=480/228,ky=270/126;
+
+  // Drifting clouds
+  sky.globalAlpha=.3;
+  for(const [sx,cy,cw] of [[0,26,70],[120,52,90],[210,16,50]]){
+    const x=(-cw+((sx+t*.004)%(228+cw)))*kx,y=cy*ky,w=cw*kx;
+    P(x,y,w,12,"#8b93bd");P(x+w*.2,y-8,w*.5,8,"#8b93bd");P(x+w*.1,y+12,w*.7,7,"#6d739f");
+  }
+  sky.globalAlpha=1;
+
+  // Distant mountains
+  sky.fillStyle="#3a3d66";sky.beginPath();sky.moveTo(0,270);
+  [[0,92],[35,70],[70,90],[118,62],[160,88],[195,72],[228,86]].forEach(([x,y])=>sky.lineTo(x*kx,y*ky));
+  sky.lineTo(480,270);sky.fill();
+
+  // The same city, now with smaller, finer windows
+  for(let i=0;i<15;i++){
+    const x=i*16*kx,w=14*kx,top=270-(18+(i*29%27))*ky;
+    P(x,top,w,270-top,i%2?"#161d36":"#1f2844");
+    P(x,top,w,2,"#4a5480");
+    for(let wy=top+7;wy<248;wy+=9){
+      for(let col=0;col<3;col++){
+        const lit=(i*5+col*7+Math.round(wy-top))%5<2;
+        P(x+5+col*8,wy,3,4,lit?"#f3d48a":"#29335a");
+      }
+    }
+  }
+
+  // Trees in front
+  for(let i=0;i<20;i++)disc(i*12*kx,268,(6+(i*7%6))*ky*.8,"#0f1a22");
+
+  // Window sill and frame, so it feels like looking outside
+  P(0,0,6,270,"#5d4653");P(474,0,6,270,"#5d4653");P(0,0,480,5,"#5d4653");
+  P(0,264,480,6,"#96664e");P(0,263,480,1,"#e8b78c");
+  requestAnimationFrame(drawSky);
+}
+function openSky(){
+  skyOpen=true;shoot=null;nextShoot=performance.now()+1500;
+  view.style.display="grid";
+  requestAnimationFrame(t=>{view.style.opacity=1;drawSky(t);});
+}
+function closeSky(){skyOpen=false;view.style.opacity=0;view.style.display="none";}
+view.querySelector("button").addEventListener("click",closeSky);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&skyOpen)closeSky();});
+
+const inWindow=e=>{
+  const r=c.getBoundingClientRect();
+  const x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*540/r.height;
+  return x>396&&x<660&&y>116&&y<265;
+};
+c.addEventListener("pointermove",e=>{
+  winHover=inWindow(e);
+  if(winHover)c.style.cursor="pointer";
+});
+c.addEventListener("click",e=>{if(inWindow(e))openSky();});
+
+// #3 TROPHY TABLE: achievements shown as certificates
+// PUT YOUR GITHUB LINK HERE
+const GITHUB="https://github.com/prish2007";
+// EDIT YOUR ACHIEVEMENTS HERE: add [title, short description] rows to each section
+const AWARDS=[
+  {name:"Awards & Scholarships",items:[
+    ["Flagship Scholarship","<b style='display:block;font-size:26px;color:#56397a'>$44,000</b>Merit scholarship from the University at Buffalo for outstanding incoming international students, based on academic achievements and overall application strength. It has supported my undergraduate journey and marks an important academic milestone."],
+    ["SEAS Empowering Advancement","<b style='display:block;font-size:26px;color:#56397a'>$12,000</b>Awarded to top incoming engineering and computer science freshmen, with a focus on supporting women and underrepresented students in STEM. It recognizes my place among these students as I began my journey in the School of Engineering and Applied Sciences."],
+    ["Dean’s List","<b style='display:block;font-size:26px;color:#56397a'>3.6+ GPA</b><b>Fall 2024 · Spring 2025 · Fall 2026</b><br>Recognized for academic excellence as a full-time undergraduate student by earning a GPA of 3.6+ while completing a minimum of 15 UB credit hours (including 12 graded A–F credits) during the semester."]
+  ]},
+  {name:"Certifications",items:[
+    ["Google Project Management","<b style='display:block;color:#56397a'>Google</b><br>Foundations of Project Management<br>✦<br>Project Initiation: Starting a Successful Project<br>✦<br>Agile Project Management"],
+    ["AI For Business","<b style='display:block;color:#56397a'>University of Pennsylvania</b><br>AI Fundamentals for Non-Data Scientists<br>✦<br>AI Applications in Marketing and Finance<br>✦<br>AI Applications in People Management<br>✦<br>AI Strategy and Governance"],
+    ["Foundations of Management","<b style='display:block;color:#56397a'>IESE Business School</b><br>Accounting: Principles of Financial Accounting<br>✦<br>Finance for Managers<br>✦<br>Marketing: Customer Needs and Wants<br>✦<br>Organizational Behavior: How to Manage People"]
+  ]},
+  {name:"Leadership Roles",items:[
+    ["Leadership House Mentee","<b style='display:block;color:#56397a'>Aug 2024 – May 2025</b><br>Selected as 1 of 30 first-year students for a competitive leadership program, completing a semester-long community service project serving Buffalo.<br>✦<br>Built a network with UB alumni and industry professionals, gaining mentorship that led me to pursue product management."],
+    ["Leadership House Mentor","<b style='display:block;color:#56397a'>May 2025 – May 2026</b><br>Mentored 2 first-year students through weekly 1:1 check-ins on goal-setting and academic planning.<br>✦<br>Coordinated 3 community events per semester, contributing to a 90%+ mentee retention rate."],
+    ["WiSE Outreach Committee Member","<b style='display:block;color:#56397a'>Jan 2025 – May 2025</b><br>Led hands-on STEM activities for 50+ elementary and middle school students in underserved Buffalo communities.<br>✦<br>Designed interactive CS and engineering experiments, contributing to increased repeat attendance."],
+    ["Advertising &amp; Outreach Chair","<b style='display:block;color:#56397a'>UB Diversity in Tech</b><b style='display:block;color:#56397a'>Sep 2024 – Present</b><br>Grew club membership 35% with multi-channel outreach and A/B tested messaging.<br>✦<br>Coordinated 6 events and 3 cross-club collaborations per semester across 5 organisations, reaching 300+ underrepresented students in tech."],
+    ["SEAS Peer Mentor","<b style='display:block;color:#56397a'>Jul 2025 – May 2026</b><br>Guided a cohort of first-year engineering students through academic and personal transitions, linking them to resources that fit their goals.<br>✦<br>Led one-on-one and group sessions, spotting patterns in student needs to improve support each semester."]
+  ]}
+];
+let trophyHover=false;
+const honours=document.createElement("div");
+honours.style.cssText="position:fixed;inset:0;display:none;overflow:auto;z-index:6;background:rgba(12,8,20,.9);font-family:Georgia,serif;text-align:center;padding:24px";
+const small="margin-top:24px;font:15px monospace;background:#7d6298;color:#fff0ce;border:2px solid #f3dba2;padding:6px 14px;cursor:pointer";
+const card="width:250px;box-sizing:border-box;align-self:stretch;font-size:13px;background:#fff8ea;color:#3a2740;border:6px double #b8864b;border-radius:8px;padding:16px 14px;font-family:Georgia,serif";
+const ICONS=[
+  '<path d="M20 10h24v14a12 12 0 0 1-24 0zM20 14h-9c0 10 5 13 11 13M44 14h9c0 10-5 13-11 13M32 36v11M22 53h20M26 47h12"/>',
+  '<circle cx="32" cy="24" r="16"/><path d="M25 24l5 5 10-10M23 38l-5 18 9-4 5 7 3-19M41 38l5 18-9-4-5 7"/>',
+  '<path d="M32 7l7 15 17 2-12 12 3 17-15-8-15 8 3-17L8 24l17-2z"/>'
+];
+honours.innerHTML=`<style>
+.tile{position:relative;overflow:hidden;width:230px;height:250px;cursor:pointer;color:#5a3420;font:italic 22px Georgia,serif;background:#fff8ea;border:8px double #b8864b;border-radius:10px;box-shadow:0 10px 24px #000a;transition:translate .25s,box-shadow .25s}
+.tile:hover,.tile:focus-visible{translate:0 -8px;box-shadow:0 0 28px #f3dba2aa}
+.tile svg{display:block;margin:0 auto 26px;width:76px;height:76px;fill:none;stroke:#b8864b;stroke-width:3;stroke-linejoin:round}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#fff4 50%,transparent 60%);translate:-130% 0;transition:translate .7s}
+.tile:hover::after{translate:130% 0}
+</style><h2 style="color:#f3dba2;font:italic 32px Georgia,serif;margin:8px 0 20px"></h2>
+<div style="display:flex;flex-wrap:wrap;gap:34px;justify-content:center;padding:16px 0"></div>
+<button data-back style="${small};margin-right:10px">Back</button><button data-close style="${small}">Close</button>`;
+// section = null shows the three labels, a number shows that section
+function showHonours(section=null){
+  const open=AWARDS[section];
+  honours.querySelector("h2").textContent="✦ "+(open?open.name:"Achievements")+" ✦";
+  honours.querySelector("div").innerHTML=open
+    ?open.items.map(([title,text])=>`<article style="${card}"><h3 style="margin:0 0 10px;font-style:italic">${title}</h3><p style="margin:0;line-height:1.5">${text}</p></article>`).join("")
+    :AWARDS.map((a,i)=>`<button class="tile" data-open="${i}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[i]}</svg>${a.name}<br><small style="color:#b8864b">&#10022; &#10022; &#10022;</small></button>`).join("");
+  if(section===2)honours.querySelectorAll("article").forEach(a=>a.style.width="215px");
+  honours.querySelector("div").style.gap=section===2?"14px":"34px";
+  if(section===1||section===2){
+    const box=honours.querySelector("div");
+    // Courses become equal rows that fill the whole card
+    for(const card of box.querySelectorAll("article")){
+      const p=card.querySelector("p"),[head,rest]=p.innerHTML.split("</b><br>");
+      card.style.cssText+=";display:flex;flex-direction:column";
+      p.style.cssText+=";flex:1;display:flex;flex-direction:column;gap:8px";
+      p.innerHTML=head+"</b>"+rest.split("<br>✦<br>").map(t=>`<span style="flex:1;display:grid;place-items:center;background:#f1e3cc;border-radius:6px;padding:6px">${t}</span>`).join("");
+    }
+    if(section===1){
+    const link="display:inline-block;min-width:320px;background:#fff8ea;color:#3a2740;border:4px double #b8864b;border-radius:8px;padding:9px 18px;font:14px Georgia,serif;text-decoration:none";
+    box.insertAdjacentHTML("beforeend",`<div style="flex-basis:100%;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:-14px">${["View the certificates on GitHub &#8594;","More of my certifications are on GitHub!"].map(t=>`<a href="${GITHUB}" target="_blank" rel="noopener" style="${link}">${t}</a>`).join("")}</div>`);
+    }
+  }
+  honours.querySelector("[data-back]").style.display=open?"inline-block":"none";
+  // Cards fly in one after another
+  [...honours.querySelector("div").children].forEach((a,i)=>a.animate(
+    [{opacity:0,transform:"translateY(60px) rotate(-6deg) scale(.8)"},{opacity:1,transform:"none"}],
+    {duration:600,delay:i*220,easing:"cubic-bezier(.2,.9,.3,1.3)",fill:"backwards"}));
+}
+document.body.appendChild(honours);
+const closeHonours=()=>honours.style.display="none";
+honours.addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  if(b.dataset.open)showHonours(Number(b.dataset.open));
+  else if(b.hasAttribute("data-back"))showHonours();
+  else closeHonours();
+});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeHonours();});
+
+const inTrophy=e=>{
+  const r=c.getBoundingClientRect();
+  const x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*540/r.height;
+  return x>423&&x<603&&y>272&&y<452;
+};
+c.addEventListener("pointermove",e=>{
+  trophyHover=inTrophy(e);
+  if(trophyHover)c.style.cursor="pointer";
+});
+c.addEventListener("click",e=>{
+  if(!inTrophy(e))return;
+  honours.style.display="block";
+  showHonours();
+});
+
+// #2 COMPUTER: a retro desktop with three folders
+// EDIT YOUR COMPUTER FILES HERE: add [title, description] rows
+const FILES=[
+  // Work rows are [title, date, details shown in the drop-down]
+  {name:"Work Experience",items:[
+    ["Undergraduate Teaching Assistant – Python and Data Structures","Aug 2025 – Present","• Support CSE 115 and CSE 250 by co-hosting recitations on data structures, algorithms and problem solving.<br>• Grade programming assignments and exams, giving constructive feedback to help students improve.<br>• Spotted recurring gaps across 400+ students and proposed an iteration module the instructor adopted mid-semester.<br>• Keep a 24-hour turnaround on 30+ weekly assignments, with 95% student satisfaction."],
+    ["UB Hacking Sponsorship Lead","Dec 2025 – Present","• Lead sponsorships for Western New York’s largest hackathon, owning outreach and sponsor relationships end to end.<br>• Work with teams and faculty to align sponsor goals with the event and participant experience.<br>• Secured around $25K and built long-term partnerships that grew the event’s scale and impact."],
+    ["Academic Assistant","Aug 2025 – Present","• Mentor engineering residents in an 800+ resident building on academic planning and time management.<br>• Track progress through regular check-ins to help students stay in good academic standing.<br>• Designed and led 3 study-skills and stress sessions with 40+ attendees each, rated a top resource by residents."],
+    ["Research Assistant","Jan 2025 – May 2025","• Ran immersive VR experiments with 60+ participants across age groups to study how media framing influences moral decisions.<br>• Collected and cleaned behavioural datasets in Python for statistical analysis.<br>• Turned findings from 4 experimental conditions into a research report presented to faculty, contributing to a framework referenced in a later department grant proposal."],
+    ["Orientation Leader","May 2026 – Sep 2026","• Guided nearly 800 incoming first-year students through orientation and connected them to campus resources.<br>• Ran structured peer support sessions to ease the transition into university.<br>• Helped plan and deliver interactive group activities that boosted participation."]
+  ]},
+  {name:"Projects",items:[
+    ["Job Ranker (AI Resume Reviewer)","Oct 2026 – Dec 2026 · Python, Streamlit, Ollama, Llama 3.2","• Built an AI resume reviewer in a 3-person team that uses a locally hosted LLM to score and rank resumes against up to 4 job descriptions.<br>• Built the Streamlit interface, supporting PDF, TXT and typed input, with checks for a missing resume or job description.<br>• Connected the frontend to the LLM backend, splitting a single Colab notebook into Python files to run locally with Ollama."],
+    ["Dynamic Memory Allocator (Malloc)","Sep 2025 – Nov 2025 · C, Linux","• Built a custom dynamic memory allocator in C on Linux using a multi-pool architecture.<br>• Wrote the allocation and deallocation routines that hand out and reclaim memory.<br>• Worked directly with pointers and low-level memory management.<br>• Passed all required correctness and memory-management test cases."],
+    ["Buffalo Community Outreach Project","Jan 2025 – May 2025","• Visited local Buffalo community schools to learn about the challenges they were facing.<br>• Interviewed members of the schools and Girl Scouts to identify the core problem.<br>• Worked through possible ways to address it and supported the groups along the way.<br>• Turned what we learned into presentations to communicate the problem and ideas clearly."]
+  ]},
+  {name:"Skills",items:[
+    ["Technical Skills",["Python","Java","C","SQL","HTML","Linux","Git","Google Colab","Streamlit","Ollama (local LLMs)","AI-assisted development"]],
+    ["Business Skills",["Product & Project Management","User Research","Market Research","Data Visualization","Agile","Scrum","Digital Marketing","Sponsorship & Outreach","Customer Engagement","Leadership & Mentoring","Microsoft Office"]]
+  ]}
+];
+let compHover=false;
+const pc=document.createElement("div");
+pc.style.cssText="position:fixed;inset:0;display:none;place-items:center;z-index:6;background:rgba(12,8,20,.85);font:15px monospace;color:#d9f7e8";
+pc.innerHTML=`<style>
+.screen{width:min(860px,94vw);height:min(520px,88vh);display:flex;flex-direction:column;background:#17303f;border:16px solid #59475a;border-radius:18px;box-shadow:0 0 0 4px #2b2030,0 0 50px #7fe0c055}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#a4c8a9;color:#17303f;font-weight:bold}
+.screen button{font:inherit;cursor:pointer}
+.bar button{background:#d58c9d;border:2px solid #17303f;margin-left:6px}
+.desk{flex:1;overflow:auto;padding:20px;background:repeating-linear-gradient(#ffffff08 0 2px,transparent 2px 4px)}
+.folder{background:none;border:2px solid transparent;color:inherit;flex:1;min-width:0;max-width:170px;padding:14px 4px}
+.folder:hover,.folder:focus-visible{border-color:#a4c8a9;background:#a4c8a922}
+.folder i{display:block;position:relative;width:92px;height:62px;margin:14px auto 14px;background:linear-gradient(#f2c96d,#d9a344);border-radius:0 5px 5px 5px;box-shadow:0 0 18px #7fe0c055}
+.folder i::before{content:"";position:absolute;left:0;top:-11px;width:40px;height:11px;background:#d9a344;border-radius:5px 5px 0 0}
+.file{border:2px solid #a4c8a9;background:#10232f;padding:12px 16px;margin-bottom:12px}
+</style><div class="screen" role="dialog" aria-label="Prisha's computer">
+<div class="bar"><span></span><span><button data-home>Back</button><button data-off>Close</button></span></div>
+<div class="desk"></div></div>`;
+document.body.appendChild(pc);
+function openFolder(n=null){
+  const f=FILES[n],desk=pc.querySelector(".desk");
+  pc.querySelector(".bar span").textContent=f?"C:\\Prisha\\"+f.name:"Prisha’s Computer";
+  pc.querySelector("[data-home]").style.display=f?"inline":"none";
+  desk.innerHTML=n===2
+    ?f.items.map(([t,list])=>`<div class="file"><b style="color:#f1d6a3">&gt; ${t}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${list.map(x=>`<span style="border:2px solid #a4c8a9;background:#1d3a48;padding:6px 10px;font-size:13px">${x}</span>`).join("")}</div></div>`).join("")
+    :n===0||n===1
+    ?f.items.map(([t,date,d])=>`<details class="file"><summary style="cursor:pointer"><b style="color:#f1d6a3">${t}</b><small style="display:block;margin:4px 0 0 17px;color:#a4c8a9">${date}</small></summary><p style="margin:8px 0 0 17px;font-size:12.5px;line-height:1.7">${d}</p></details>`).join("")
+    :f
+    ?f.items.map(([t,d])=>`<div class="file"><b style="color:#f1d6a3">&gt; ${t}</b><p>${d}</p></div>`).join("")
+    :`<div style="display:flex;flex-wrap:nowrap;justify-content:center;gap:2%;margin-top:70px">${FILES.map((x,i)=>`<button class="folder" data-open="${i}"><i></i>${x.name}</button>`).join("")}</div>`;
+  desk.animate([{opacity:0,transform:"scaleY(.05)"},{opacity:1,transform:"none"}],{duration:300,easing:"ease-out"});
+}
+let loading=0;
+function decrypt(){
+  const desk=pc.querySelector(".desk"),start=performance.now();
+  pc.querySelector(".bar span").textContent="SECURE BOOT";
+  pc.querySelector("[data-home]").style.display="none";
+  desk.innerHTML=`<div style="max-width:520px;margin:60px auto;color:#8ff5c4;text-align:center"><pre style="height:130px;overflow:hidden;opacity:.55"></pre><h3></h3><div style="height:18px;border:2px solid #8ff5c4;padding:2px"><div style="height:100%;width:0;background:#8ff5c4"></div></div></div>`;
+  const code=desk.querySelector("pre"),text=desk.querySelector("h3"),fill=text.nextElementSibling.firstChild,chars="0123456789ABCDEF#$%&*<>";
+  clearInterval(loading);
+  loading=setInterval(()=>{
+    const n=Math.min(100,Math.floor((performance.now()-start)/22));
+    code.textContent=Array.from({length:7},()=>Array.from({length:38},()=>chars[Math.random()*chars.length|0]).join("")).join("\n");
+    text.textContent=(n<100?"DECRYPTING FOLDERS... "+n+"%":"ACCESS GRANTED");
+    fill.style.width=n+"%";
+    if(performance.now()-start>2800){clearInterval(loading);openFolder();}
+  },70);
+}
+const shutDown=()=>{clearInterval(loading);pc.style.display="none";};
+pc.addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  if(b.dataset.open)openFolder(Number(b.dataset.open));
+  else if(b.hasAttribute("data-home"))openFolder();
+  else shutDown();
+});
+addEventListener("keydown",e=>{if(e.key==="Escape")shutDown();});
+const inComputer=e=>{
+  const r=c.getBoundingClientRect();
+  const x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*540/r.height;
+  return x>118&&x<268&&y>199&&y<325;
+};
+c.addEventListener("pointermove",e=>{
+  compHover=inComputer(e);
+  if(compHover)c.style.cursor="pointer";
+});
+c.addEventListener("click",e=>{
+  if(inComputer(e)){pc.style.display="grid";decrypt();}
+});
+
+// FOOTER: contact links and the current year
+const LINKS=[
+  ["LinkedIn","https://www.linkedin.com/in/prisha-suresh-750604301","M4 5h16v14H4zM9 9.5a2 2 0 1 0 .1 0M6 16c1-3 5-3 6 0M14 10h4M14 14h4"],
+  ["Email","https://mail.google.com/mail/?view=cm&fs=1&to=prishasuresh07@gmail.com","M3 6h18v12H3zM3 7l9 7 9-7"],
+  ["GitHub","https://github.com/prish2007","M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"]
+];
+const footer=document.createElement("footer");
+// Same size and position as the room, so everything sits on the game screen
+footer.style.cssText="position:fixed;left:50%;bottom:calc(50% - min(28.125vw,50vh));translate:-50% 0;width:min(100vw,177.78vh);box-sizing:border-box;z-index:4;display:flex;justify-content:flex-end;align-items:center;padding:1.2% 5.5%;pointer-events:none;font-family:system-ui,sans-serif;color:#e8e4ea;filter:drop-shadow(0 1px 2px #000)";
+const bare="pointer-events:auto;background:none;border:0;padding:4px;color:inherit;cursor:pointer;display:grid";
+const icon=d=>`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+footer.innerHTML=`<nav style="display:flex;gap:16px">${[LINKS[2],LINKS[0],LINKS[1]].map(([name,url,d])=>`<a href="${url}" target="_blank" rel="noopener" aria-label="${name}" title="${name}" style="${bare}">${icon(d)}</a>`).join("")}</nav>
+<div style="font-size:11px;opacity:.55"></div>`;
+document.body.appendChild(footer);
+// Contact icons sit along the top edge of the room
+const contacts=footer.querySelector("nav");
+contacts.style.cssText+=";position:fixed;z-index:4;right:calc(50% - min(50vw,88.89vh) + 3%);top:calc(50% - min(28.125vw,50vh) + 2px);color:#fff;pointer-events:auto";
+document.body.appendChild(contacts);
+function stamp(){
+  const d=new Date(),two=n=>String(n).padStart(2,"0");
+  footer.lastElementChild.textContent=`© PrishaSuresh (${two(d.getDate())}/${two(d.getMonth()+1)}/${two(d.getFullYear()%100)})`;
+}
+stamp();
+setInterval(stamp,60000); // the date updates by itself
+
+// EXPLORE HINT
+const hint=document.createElement("div");
+hint.textContent="✦ Click around to explore ✦";
+hint.style.cssText="position:absolute;left:50%;translate:-50% 0;white-space:nowrap;font:13px system-ui,sans-serif;background:#3a2740d9;color:#fff0ce;padding:4px 12px;border-radius:6px";
+footer.appendChild(hint);
+// keep the date as the last item, because stamp() writes into it
+footer.insertBefore(hint,footer.firstChild);
+
+// CHARACTER AND CHAIR SHARE ONE POSITION
+const CHARACTER_SHIFT=-72;
+
+// CHARACTER: BACK-FACING, SITTING AT COMPUTER
+function character(t){
+  const typing=Math.sin(t*.012)>0?1:0;
+
+  g.save();
+  g.translate(CHARACTER_SHIFT,0);
+
+  // Hair
+  R(259,278,40,6,"#3b2425");
+  R(255,282,48,58,"#3b2425");
+
+  // Purple headphones
+  R(262,280,34,5,"#9a67a8");
+  R(259,285,4,8,"#76518b");
+  R(295,285,4,8,"#76518b");
+  R(253,292,9,18,"#a47cba");
+  R(296,292,9,18,"#a47cba");
+  R(256,296,4,10,"#e6d0f0");
+  R(298,296,4,10,"#e6d0f0");
+
+  // Arms
+  R(248,338,10,12,"#694039");
+  R(300,338,10,12,"#694039");
+
+  // Hands on keyboard
+  R(241,340+typing,13,7,"#e3b093");
+  R(305,340-typing,13,7,"#e3b093");
+  R(237,343+typing,7,4,"#e3b093");
+  R(315,343-typing,7,4,"#e3b093");
+  R(245,347+typing,8,3,"#c98568");
+  R(306,347-typing,8,3,"#c98568");
+
+  g.restore();
+}
+
+// LOW GAMING CHAIR, IN FRONT OF HER
+function chair(){
+  g.save();
+  g.translate(CHARACTER_SHIFT,0);
+
+  // Backrest
+  R(258,323,43,4,"#2b2336");
+  R(254,327,51,52,"#2b2336");
+  R(258,328,43,48,"#59445f");
+  R(263,332,33,40,"#4d3b56");
+  R(263,332,33,2,"#806488");
+  R(258,372,43,3,"#765b83");
+
+  // Armrests
+  R(244,366,13,9,"#2b2336");
+  R(302,366,13,9,"#2b2336");
+  R(247,368,8,3,"#65506d");
+  R(304,368,8,3,"#65506d");
+
+  // Seat
+  R(250,378,59,12,"#2b2336");
+  R(253,380,53,6,"#65506d");
+
+  // Pole and base
+  R(274,390,11,17,"#2b2336");
+  R(278,390,3,15,"#765b83");
+  R(257,406,45,5,"#2b2336");
+  R(254,410,9,6,"#2b2336");
+  R(275,410,9,6,"#2b2336");
+  R(296,410,9,6,"#2b2336");
+
+  g.restore();
+}
+
+// LIGHTING
+function lighting(t){
+  glow(91,258,120,"255,211,150",.16);
+  glow(524,280,150,"123,155,207",.09);
+  glow(510,340,100,"255,212,142",.07);
+
+  const b=.5+.5*Math.sin(t*.003);
+  g.globalAlpha=.25+b*.3;
+  S(399,148,4,"#f3dba2");
+  S(651,148,4,"#f3dba2");
+  g.globalAlpha=1;
+}
+
+// EXTRA ROOM DETAILS
+const INK="#2b2030";
+const box=(x,y,w,h,col)=>{R(x-2,y-2,w+4,h+4,INK);R(x,y,w,h,col);};
+
+function shelf(x,y,w){
+  const cols=["#b8646a","#5f8a86","#d9a75c","#7d6298","#8aa56a"];
+  let bx=x+4;
+  for(let i=0;bx<x+w-30;i++){
+    const h=22+(i*7)%13,bw=7+(i*5)%5;
+    box(bx,y-h,bw,h,cols[i%5]);
+    R(bx+2,y-h+4,bw-4,2,"#f1dec1");
+    bx+=bw+4;
+  }
+  box(x+w-21,y-12,14,12,"#a66d53");
+  R(x+w-23,y-24,8,12,"#7eae76");
+  R(x+w-15,y-29,8,17,"#a7c47e");
+  R(x+w-8,y-21,6,9,"#6d9869");
+  box(x,y,w,6,"#a87351");
+}
+
+function clock(t){
+  box(328,58,36,36,"#80513e");
+  R(333,63,26,26,"#f6e5c8");
+  L(346,76,346,66,INK,3);
+  L(346,76,346+Math.cos(t*.001)*10,76+Math.sin(t*.001)*10,"#b8646a",2);
+}
+
+function hangingLamp(){
+  R(534,36,3,34,INK);
+  box(520,70,30,8,"#4d3b56");
+  box(508,80,54,12,"#59445f");
+  R(522,94,26,5,"#fff0ca");
+  glow(535,100,60,"255,220,160",.22);
+}
+
+function rug(){
+  // Checkerboard mat: change x and w to resize it
+  const x=60,y=412,w=540,h=108,t=18;
+  box(x,y,w,h,"#e1c3a5");
+  for(let row=0;row*t<h;row++){
+    for(let col=0;col*t<w;col++){
+      if((row+col)%2===0)R(x+col*t,y+row*t,t,t,"#5f8a86");
+    }
+  }
+  // Solid border
+  O(x+3,y+3,w-6,h-6,"#3f5f63",6);
+}
+
+// PIXEL-ART FILTER: fewer colours, dithered shading, dark edges
+const DITHER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function pixelArt(){
+  const img=g.getImageData(0,0,480,270),d=img.data,src=d.slice();
+  const lum=i=>src[i]*.3+src[i+1]*.6+src[i+2]*.1;
+  for(let y=0;y<270;y++){
+    for(let x=0;x<480;x++){
+      const i=(y*480+x)*4;
+      const n=(DITHER[(y%4)*4+x%4]/16-.5)*14;
+      const l=lum(i);
+      const edge=(x<479&&lum(i+4)-l>30)||(y<269&&lum(i+1920)-l>30);
+      for(let k=0;k<3;k++){
+        const v=Math.round((src[i+k]+n)/18)*18;
+        d[i+k]=edge?v*.6:v;
+      }
+    }
+  }
+  g.putImageData(img,0,0);
+}
+
+// MAIN LOOP
+function draw(t){
+  g.clearRect(0,0,960,540);
+  room();
+  rug();
+  wallArt();
+  clock(t);
+  shelf(286,184,100);
+  shelf(286,250,100);
+  shelf(690,88,196);
+  windowScene(t);
+  hangingLamp();
+  desk(t);
+  trophyTable();
+  wardrobe();
+  cupboardDoors();
+  character(t);
+  chair();
+  lighting(t);
+  pixelArt();
+  placeSign();
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
+</template>
+
+<!-- PART 1: THE DOOR -->
+<main>
+    <canvas id="game" width="320" height="180"></canvas>
+    <canvas id="warp"></canvas>
+</main>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
+ctx.imageSmoothingEnabled = false;
+
+const warpCanvas = document.getElementById("warp");
+const warpCtx = warpCanvas.getContext("2d");
+
+let transitionStartedAt = 0;
+let transitionActive = false;
+let transitionFinished = false;
+let warpWidth = 0;
+let warpHeight = 0;
+
+function resizeWarpCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    warpWidth = window.innerWidth;
+    warpHeight = window.innerHeight;
+
+    warpCanvas.width = Math.round(warpWidth * dpr);
+    warpCanvas.height = Math.round(warpHeight * dpr);
+
+    warpCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+window.addEventListener("resize", resizeWarpCanvas);
+resizeWarpCanvas();
+
+// =====================================
+// MINI DOOR SETTINGS
+// =====================================
+
+const door = {
+    hingeX: 190,
+    y: 37,
+    width: 58,
+    height: 104,
+    maxAngle: 55 * Math.PI / 180
+};
+
+let opening = false;
+let progress = 0;
+let startTime = 0;
+let hovered = false;
+
+// =====================================
+// PIXEL DRAWING
+// =====================================
+
+function pixel(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(
+        Math.round(x),
+        Math.round(y),
+        Math.max(1, Math.round(w)),
+        Math.max(1, Math.round(h))
+    );
+}
+
+function polygon(points, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+
+    points.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+
+    ctx.closePath();
+    ctx.fill();
+}
+
+// =====================================
+// PIXEL FONT
+// =====================================
+
+const font = {
+    W:["101","101","101","111","101"],
+    E:["111","100","110","100","111"],
+    L:["100","100","100","100","111"],
+    C:["111","100","100","100","111"],
+    O:["111","101","101","101","111"],
+    M:["101","111","111","101","101"]
+};
+
+function pixelText(text, x, y, color, scale=1) {
+    let cursor = x;
+
+    for (const letter of text) {
+        const pattern = font[letter];
+
+        if (pattern) {
+            pattern.forEach((line, row) => {
+                for (let col = 0; col < line.length; col++) {
+                    if (line[col] === "1") {
+                        pixel(
+                            cursor + col * scale,
+                            y + row * scale,
+                            scale,
+                            scale,
+                            color
+                        );
+                    }
+                }
+            });
+        }
+
+        cursor += 4 * scale;
+    }
+}
+
+// =====================================
+// SMALL WOODEN DOOR FRAME
+// =====================================
+
+function drawFrame() {
+    pixel(119, 27, 82, 125, "#291a17");
+    pixel(122, 30, 76, 119, "#754831");
+    pixel(125, 33, 70, 113, "#bd8056");
+    pixel(129, 36, 62, 107, "#281a16");
+    pixel(132, 39, 56, 101, "#080707");
+
+    pixel(122, 30, 76, 3, "#dda16b");
+    pixel(122, 30, 3, 119, "#d08b5d");
+    pixel(195, 30, 3, 119, "#553327");
+
+    pixel(119, 149, 82, 4, "#68402e");
+}
+
+// =====================================
+// HANGING PIXEL PLANT
+// =====================================
+
+function drawPlant() {
+    pixel(191, 28, 1, 13, "#d1a16b");
+    pixel(196, 28, 1, 13, "#d1a16b");
+
+    pixel(189, 39, 11, 3, "#e3a16b");
+    pixel(190, 42, 9, 5, "#a85d42");
+    pixel(191, 42, 7, 2, "#c77b50");
+
+    pixel(191, 47, 2, 6, "#477d43");
+    pixel(195, 47, 2, 8, "#477d43");
+    pixel(191, 53, 2, 6, "#477d43");
+    pixel(195, 55, 2, 6, "#477d43");
+    pixel(191, 59, 2, 4, "#477d43");
+
+    pixel(187, 49, 4, 3, "#83b95b");
+    pixel(195, 51, 4, 3, "#a0c86c");
+    pixel(188, 56, 4, 3, "#5e9d50");
+    pixel(196, 60, 4, 3, "#83b95b");
+    pixel(188, 63, 3, 2, "#72ad56");
+
+    pixel(186, 55, 2, 2, "#e99b9a");
+    pixel(188, 55, 2, 2, "#f5d17c");
+}
+
+// =====================================
+// LIGHT FROM THE DOORWAY
+// =====================================
+
+function drawLight(angle, intensity) {
+    const openingLeft = 132;
+    const movingLeft =
+        door.hingeX - door.width * Math.cos(angle);
+
+    const gap = Math.max(0, movingLeft - openingLeft);
+
+    if (gap > 0) {
+        pixel(openingLeft, 40, gap, 99, "#a66b3d");
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, (intensity - 0.00) / 0.25));
+        pixel(openingLeft, 44, gap, 91, "#e8b66c");
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, (intensity - 0.35) / 0.25));
+        pixel(openingLeft, 47, gap, 85, "#fff0bd");
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, (intensity - 0.70) / 0.25));
+        pixel(openingLeft, 52, gap, 75, "#fff8df");
+        ctx.globalAlpha = 1;
+
+        // Directional floor light
+        if (intensity > 0.25) {
+            const center = openingLeft + gap / 2;
+            const beam = Math.max(3, gap * 0.8);
+
+            polygon([
+                [openingLeft, 141],
+                [movingLeft, 141],
+                [center + beam / 2, 160],
+                [center - beam / 2, 160]
+            ], "#b98a53");
+
+            if (intensity > 0.55) {
+                polygon([
+                    [openingLeft, 141],
+                    [movingLeft, 141],
+                    [center + beam / 2 - 2, 155],
+                    [center - beam / 2 + 2, 155]
+                ], "#f0d091");
+            }
+
+            if (intensity > 0.85) {
+                polygon([
+                    [openingLeft, 141],
+                    [movingLeft, 141],
+                    [center + beam / 3, 151],
+                    [center - beam / 3, 151]
+                ], "#fff1c8");
+            }
+        }
+    }
+}
+
+// =====================================
+// MINI DOOR
+// SIGN AND HANDLE MOVE WITH THE DOOR
+// =====================================
+
+function drawDoor(angle) {
+    ctx.save();
+
+    ctx.translate(door.hingeX, door.y);
+    ctx.scale(Math.cos(angle), 1);
+    ctx.translate(-door.width, 0);
+
+    pixel(0, 0, 58, 104, "#573526");
+    pixel(3, 3, 52, 98, "#b8794e");
+
+    pixel(5, 5, 48, 42, "#d69b65");
+    pixel(5, 51, 48, 44, "#c68a56");
+
+    pixel(5, 5, 48, 2, "#e9b77f");
+    pixel(5, 43, 48, 2, "#986044");
+
+    pixel(5, 51, 48, 2, "#e6ad76");
+    pixel(5, 93, 48, 3, "#805034");
+
+    // Hanging WELCOME chalkboard
+    pixel(10, 3, 1, 9, "#d8b27b");
+    pixel(47, 3, 1, 9, "#d8b27b");
+
+    pixel(5, 11, 48, 27, "#533426");
+    pixel(6, 12, 46, 25, "#c38b5c");
+    pixel(8, 14, 42, 21, "#f1d49a");
+    pixel(10, 16, 38, 17, "#252a30");
+
+    pixelText("WELCOME", 15.5, 22, "#fff0d0");
+
+    pixel(7, 13, 4, 2, "#e9949b");
+    pixel(49, 13, 3, 2, "#e9949b");
+    pixel(7, 35, 4, 2, "#e9949b");
+    pixel(49, 35, 3, 2, "#e9949b");
+
+    pixel(13, 18, 2, 1, "#e9b66f");
+    pixel(45, 31, 2, 1, "#e9b66f");
+
+    // Door handle
+    pixel(5, 65, 7, 9, "#503124");
+    pixel(7, 66, 4, 6, "#edc66e");
+    pixel(7, 66, 2, 2, "#fff0b0");
+
+    // Hinges
+    pixel(54, 18, 3, 6, "#63412e");
+    pixel(54, 80, 3, 6, "#63412e");
+    pixel(54, 19, 2, 2, "#e0b36b");
+    pixel(54, 81, 2, 2, "#e0b36b");
+
+    ctx.restore();
+}
+
+// =====================================
+// BACKGROUND
+// =====================================
+
+const INK = "#2b2030";
+function box(x, y, w, h, color) {
+    pixel(x - 1, y - 1, w + 2, h + 2, INK);
+    pixel(x, y, w, h, color);
+}
+
+function glow(x, y, r, rgb, a) {
+    const q = ctx.createRadialGradient(x, y, 1, x, y, r);
+    q.addColorStop(0, `rgba(${rgb},${a})`);
+    q.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = q;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+// Dark void: a faint aura, stone steps and drifting lights
+function drawBackground(time = 0) {
+    ctx.clearRect(0, 0, 320, 180);
+
+    const breathe = 0.5 + 0.5 * Math.sin(time * 0.0012);
+    glow(160, 90, 88, "132,120,220", 0.16 + breathe * 0.1);
+
+    // Floating stone steps
+    box(114, 154, 92, 4, "#4a4668");
+    box(124, 163, 72, 3, "#343150");
+    box(138, 171, 44, 2, "#25233b");
+
+    // Motes of light rising slowly
+    for (let i = 0; i < 34; i++) {
+        const x = 70 + (i * 47) % 180 + Math.sin(time * 0.0006 + i) * 6;
+        const y = 175 - ((i * 29 + time * (0.004 + (i % 5) * 0.001)) % 170);
+        ctx.globalAlpha = Math.max(0, Math.sin((y - 5) / 170 * Math.PI)) * 0.8;
+        pixel(x, y, 1, 1, i % 3 ? "#b9c4ff" : "#ffe3a8");
+    }
+    ctx.globalAlpha = 1;
+}
+
+// PIXEL-ART FILTER: fewer colours, dithered shading, dark edges
+const DITHER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function pixelArt() {
+    const img = ctx.getImageData(0, 0, 320, 180);
+    const d = img.data, src = d.slice();
+    const lum = i => src[i] * 0.3 + src[i+1] * 0.6 + src[i+2] * 0.1;
+
+    for (let y = 0; y < 180; y++) {
+        for (let x = 0; x < 320; x++) {
+            const i = (y * 320 + x) * 4;
+            const n = (DITHER[(y % 4) * 4 + x % 4] / 16 - 0.5) * 14;
+            const l = lum(i);
+            const edge = (x < 319 && lum(i + 4) - l > 30) ||
+                         (y < 179 && lum(i + 1280) - l > 30);
+            for (let k = 0; k < 3; k++) {
+                const v = Math.round((src[i+k] + n) / 18) * 18;
+                d[i+k] = edge ? v * 0.6 : v;
+            }
+        }
+    }
+    ctx.putImageData(img, 0, 0);
+}
+
+// =====================================
+// MAIN SCENE
+// =====================================
+
+function drawScene(time = 0) {
+    drawBackground(time);
+
+    let crackLight = 0;
+    let swing = 0;
+    let spill = 0;
+
+    if (opening) {
+        crackLight = Math.min(1, progress / 0.20);
+
+        const movement = Math.max(
+            0,
+            Math.min(1, (progress - 0.20) / 0.60)
+        );
+
+        swing = movement * movement * (3 - 2 * movement);
+
+        spill = Math.max(
+            0,
+            Math.min(1, (progress - 0.50) / 0.50)
+        );
+    } else {
+        crackLight = 0.08;
+    }
+
+    const angle = door.maxAngle * swing;
+
+    drawFrame();
+
+    drawLight(
+        angle,
+        Math.max(crackLight * 0.5, spill)
+    );
+
+    drawDoor(angle);
+    pixelArt();
+}
+
+// =====================================
+// GENSHIN-STYLE PORTAL PULL-IN
+// =====================================
+
+const pullInDuration = 2600;
+const rayCount = 100;
+
+const rays = Array.from({ length: rayCount }, (_, i) => {
+    const angle = (i / rayCount) * Math.PI * 2;
+    const variation = 0.72 + ((i * 37) % 29) / 100;
+
+    return {
+        angle,
+        variation,
+        phase: (i * 19) % 100 / 100
+    };
+});
+
+function easeInCubic(t) {
+    return t * t * t * (t * (t * 6 - 15) + 10); // gentle start and finish
+}
+
+function drawPortalPullIn(time) {
+    warpCtx.clearRect(0, 0, warpWidth, warpHeight);
+
+    if (transitionFinished) {
+        warpCtx.fillStyle = "#fff7df";
+        warpCtx.fillRect(0, 0, warpWidth, warpHeight);
+        return;
+    }
+
+    if (!transitionActive) return;
+
+    const elapsed = time - transitionStartedAt;
+    const t = Math.max(0, Math.min(1, elapsed / pullInDuration));
+    const rush = easeInCubic(t);
+
+    // Focal point: center of the doorway
+    const bounds = canvas.getBoundingClientRect();
+    const cx = bounds.left + bounds.width * 0.5;
+    const cy = bounds.top + bounds.height * 0.5;
+
+    const maxRadius = Math.hypot(warpWidth, warpHeight);
+
+    // Golden portal bloom
+    const bloom = warpCtx.createRadialGradient(
+        cx, cy, 2,
+        cx, cy,
+        maxRadius * (0.18 + rush * 0.9)
+    );
+
+    bloom.addColorStop(0, `rgba(255,248,218,${0.08 + rush * 0.5})`);
+    bloom.addColorStop(0.18, `rgba(255,205,115,${0.05 + rush * 0.22})`);
+    bloom.addColorStop(0.55, `rgba(177,143,255,${rush * 0.09})`);
+    bloom.addColorStop(1, "rgba(12,9,28,0)");
+
+    warpCtx.fillStyle = bloom;
+    warpCtx.fillRect(0, 0, warpWidth, warpHeight);
+
+    // Star trails and speed lines
+    warpCtx.save();
+    warpCtx.globalCompositeOperation = "screen";
+
+    for (const ray of rays) {
+        const wobble =
+            Math.sin(elapsed * 0.003 + ray.phase * 20) * 0.008;
+
+        const a = ray.angle + wobble;
+        const ux = Math.cos(a);
+        const uy = Math.sin(a);
+
+        const start = maxRadius * (0.025 + ray.phase * 0.12);
+
+        const length =
+            maxRadius * (0.08 + rush * (0.78 + ray.variation * 0.28));
+
+        const end = start + length;
+
+        const sx = cx + ux * start;
+        const sy = cy + uy * start;
+        const ex = cx + ux * end;
+        const ey = cy + uy * end;
+
+        const alpha =
+            (0.08 + rush * 0.55) * (0.45 + ray.variation * 0.5);
+
+        warpCtx.strokeStyle =
+            `rgba(255,${Math.round(198 + ray.variation * 45)},${Math.round(125 + ray.variation * 90)},${alpha})`;
+
+        warpCtx.lineWidth =
+            0.6 + rush * (ray.variation * 2.2);
+
+        warpCtx.beginPath();
+        warpCtx.moveTo(sx, sy);
+        warpCtx.lineTo(ex, ey);
+        warpCtx.stroke();
+    }
+
+    warpCtx.restore();
+
+    // Camera rushes toward the doorway
+    const zoom = 1 + rush * 4.6;
+
+    canvas.style.transform = `scale(${zoom})`;
+
+    canvas.style.filter =
+        `brightness(${1 + rush * 0.7})`;
+
+    // White-gold flash
+    const flashStart = 0.62;
+
+    const flash = Math.max(
+        0,
+        Math.min(1, (t - flashStart) / (1 - flashStart))
+    );
+
+    if (flash > 0) {
+        warpCtx.fillStyle = `rgba(255,247,222,${flash * flash})`;
+        warpCtx.fillRect(0, 0, warpWidth, warpHeight);
+    }
+
+    if (t >= 1) {
+        transitionActive = false;
+        transitionFinished = true;
+
+        // Show the bedroom after the flash
+        setTimeout(() => { showBedroom(); }, 300);
+
+        warpCtx.fillStyle = "#fff7df";
+        warpCtx.fillRect(0, 0, warpWidth, warpHeight);
+    }
+}
+
+// =====================================
+// ANIMATION
+// =====================================
+
+function animate(time) {
+    if (opening) {
+        progress = Math.min(1, (time - startTime) / 2000);
+
+        // Door finishes opening, then we hold before pulling in.
+        if (progress >= 1 && !transitionStartedAt) {
+            transitionStartedAt = time + 120;
+        }
+
+        if (transitionStartedAt && time >= transitionStartedAt) {
+            transitionActive = true;
+        }
+    }
+
+    drawScene(time);
+    drawPortalPullIn(time);
+
+    requestAnimationFrame(animate);
+}
+
+// =====================================
+// CLICK ONLY ON THE DOOR
+// =====================================
+
+function pointerPosition(event) {
+    const bounds = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - bounds.left) * 320 / bounds.width,
+        y: (event.clientY - bounds.top) * 180 / bounds.height
+    };
+}
+
+canvas.addEventListener("pointermove", event => {
+    const pos = pointerPosition(event);
+
+    hovered =
+        pos.x >= 130 &&
+        pos.x <= 190 &&
+        pos.y >= 37 &&
+        pos.y <= 141;
+
+    canvas.style.cursor =
+        hovered && !opening ? "pointer" : "default";
+});
+
+canvas.addEventListener("click", () => {
+    if (!hovered || opening) return;
+
+    opening = true;
+    startTime = performance.now();
+});
+
+// Start fresh when coming back with the Back button
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+
+function showBedroom() {
+    const frame = document.createElement("iframe");
+    frame.title = "Lofi bedroom";
+    frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10;opacity:0;transition:opacity 1s";
+    frame.onload = () => frame.style.opacity = 1;
+    frame.srcdoc = "<!DOCTYPE html>" + document.getElementById("bedroom").innerHTML;
+    document.body.appendChild(frame);
+}
+
+// Start animation
+requestAnimationFrame(animate);
+
+</script>
+<script>
+// DOOR SCREEN: red "click" hint and the dated copyright
+(()=>{
+  const add=css=>{const d=document.createElement("div");d.style.cssText="position:fixed;z-index:5;pointer-events:none;white-space:nowrap;font-family:system-ui,sans-serif;"+css;document.body.appendChild(d);return d;};
+  const hint=add("left:50%;translate:-50% 0;top:calc(50% - min(28.125vw,50vh) + min(6.4vw,11.4vh));font-size:14px;font-weight:600;color:#ff5c5c");
+  hint.textContent="Click on the door";
+  const mark=add("right:14px;bottom:10px;font-size:11px;color:#fff;opacity:.55");
+  const stamp=()=>{
+    const d=new Date(),two=n=>String(n).padStart(2,"0");
+    mark.textContent=`© PrishaSuresh (${two(d.getDate())}/${two(d.getMonth()+1)}/${two(d.getFullYear()%100)})`;
+  };
+  stamp();setInterval(stamp,60000);
+  document.querySelector("canvas").addEventListener("click",()=>setTimeout(()=>hint.style.display="none",50));
+})();
+</script>
+</body>
+</html>
+
+
